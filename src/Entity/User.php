@@ -39,6 +39,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $points = 0;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Team $favoriteTeam = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -134,6 +138,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPoints(int $points): static
     {
         $this->points = $points;
+
+        return $this;
+    }
+
+    public function getFavoriteTeam(): ?Team
+    {
+        return $this->favoriteTeam;
+    }
+
+    public function setFavoriteTeam(?Team $favoriteTeam): static
+    {
+        $this->favoriteTeam = $favoriteTeam;
 
         return $this;
     }

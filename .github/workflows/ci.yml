@@ -63,6 +63,9 @@ jobs:
           php bin/console lint:twig templates/
           php bin/console lint:yaml config/
 
+      - name: Build Tailwind CSS
+        run: php bin/console tailwind:build
+
       - name: Run database migrations (test env)
         run: php bin/console doctrine:migrations:migrate --no-interaction --env=test
 

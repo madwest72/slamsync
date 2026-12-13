@@ -31,7 +31,8 @@ jobs:
 
     env:
       APP_ENV: test
-      DATABASE_URL: mysql://app:app@127.0.0.1:3306/slamsync_test?serverVersion=8.4.0&charset=utf8mb4
+      # En env test, Doctrine ajoute automatiquement le suffixe "_test" -> slamsync_test
+      DATABASE_URL: mysql://app:app@127.0.0.1:3306/slamsync?serverVersion=8.4.0&charset=utf8mb4
       MAILER_DSN: null://null
       NBA_API_URL: https://v2.nba.api-sports.io
       NBA_API_KEY: ci-dummy-key

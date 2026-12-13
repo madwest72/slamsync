@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Classement général — SlamSync{% endblock %}
+
+{% block body %}
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">Saison NBA</p>
+            <h1 class="mt-0.5 font-display text-3xl font-extrabold uppercase tracking-tight text-navy-800 sm:text-4xl">
+                Classement général
+            </h1>
+        </div>
+        <a href="{{ path('app_game_index') }}"
+           class="bg-court-500 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-court-600 transition">
+            Gagner des points →
+        </a>
+    </div>
+
+    {% if users is empty %}
+        <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white p-10 text-center text-sm text-slate-500">
+            Aucun pronostiqueur classé pour le moment.
+        </div>
+    {% else %}
+        {# Podium Top 3 façon classement sportif #}
+        {% if users|length >= 3 %}
+            <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                {% for topUser in users|slice(0, 3) %}
+                    <div class="border border-slate-200 border-t-2 bg-white p-5 {{ loop.index == 1 ? 'border-t-court-500' : 'border-t-navy-800' }}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-display text-sm font-extrabold uppercase tracking-wider {{ loop.index == 1 ? 'text-court-500' : 'text-slate-400' }}">
+                                Position #{{ loop.index }}
+                            </span>
+                            {% if topUser.favoriteTeam %}
+                                <span class="bg-slate-100 px-2 py-0.5 font-display text-xs font-bold text-navy-800">
+                                    {{ topUser.favoriteTeam.abbreviation }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="mt-2 font-display text-2xl font-extrabold uppercase text-navy-900">
+                            {{ topUser.username }}
+                        </div>
+                        <div class="mt-1 font-display text-3xl font-extrabold tabular-nums {{ loop.index == 1 ? 'text-court-500' : 'text-navy-800' }}">
+                            {{ topUser.points }} <span class="text-sm font-bold text-slate-400">PTS</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white">
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left tabular-nums">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="px-6 py-3.5 w-20">Rang</th>
+                            <th class="px-6 py-3.5">Pronostiqueur</th>
+                            <th class="px-6 py-3.5">Franchise favorite</th>
+                            <th class="px-6 py-3.5 text-right">Points</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        {% for playerUser in users %}
+                            {% set rank = loop.index %}
+                            {% set isCurrentUser = app.user and app.user.id == playerUser.id %}
+
+                            <tr class="{{ isCurrentUser ? 'bg-orange-50/70' : 'odd:bg-white even:bg-slate-50/40 hover:bg-slate-50' }} transition">
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex h-7 w-7 items-center justify-center font-display text-base font-extrabold {{ rank == 1 ? 'bg-court-500 text-white' : (rank <= 3 ? 'bg-navy-800 text-white' : 'text-slate-500') }}">
+                                        {{ rank }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 font-bold text-navy-900">
+                                    {{ playerUser.username }}
+                                    {% if isCurrentUser %}
+                                        <span class="ml-2 bg-court-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Vous</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4">
+                                    {% if playerUser.favoriteTeam %}
+                                        <a href="{{ path('app_team_show', { id: playerUser.favoriteTeam.id }) }}"
+                                           class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-court-500 transition">
+                                            <span class="border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-display text-xs font-extrabold text-navy-800">
+                                                {{ playerUser.favoriteTeam.abbreviation }}
+                                            </span>
+                                            {{ playerUser.favoriteTeam.city }} {{ playerUser.favoriteTeam.name }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-xs text-slate-400">Non renseignée</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 text-right font-display text-xl font-extrabold text-navy-800">
+                                    {{ playerUser.points }} <span class="text-xs font-bold text-slate-400">pts</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,38 +1,61 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Connexion — SlamSync{% endblock %}
 
 {% block body %}
-    <form method="post">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
+    <div class="mx-auto my-8 max-w-md border border-slate-200 border-t-2 border-t-navy-800 bg-white p-7 sm:p-8">
+        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">Espace membre</p>
+        <h1 class="mt-0.5 font-display text-3xl font-extrabold uppercase tracking-tight text-navy-800">
+            Connexion
+        </h1>
+        <p class="mt-1 mb-6 text-sm text-slate-500">
+            Connecte-toi pour retrouver tes pronostics et ton équipe favorite.
+        </p>
 
-        {% if app.user %}
-            <div class="mb-3">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+        <form method="post" class="space-y-4">
+            {% if error %}
+                <div class="border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            {% if app.user %}
+                <div class="border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                    Connecté en tant que <strong>{{ app.user.userIdentifier }}</strong> —
+                    <a href="{{ logout_path() }}" class="font-semibold text-court-500 underline">Déconnexion</a>
+                </div>
+            {% endif %}
+
+            <div>
+                <label for="username" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Adresse e-mail
+                </label>
+                <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus
+                       placeholder="nom@exemple.fr"
+                       class="w-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder-slate-400 focus:border-navy-800 focus:outline-none">
             </div>
-        {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-        <label for="password">Password</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-        {#
-            Uncomment this section and add a remember_me option below your firewall to activate remember me functionality.
-            See https://symfony.com/doc/current/security/remember_me.html
-
-            <div class="checkbox mb-3">
-                <input type="checkbox" name="_remember_me" id="_remember_me">
-                <label for="_remember_me">Remember me</label>
+            <div>
+                <label for="password" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Mot de passe
+                </label>
+                <input type="password" name="_password" id="password" autocomplete="current-password" required
+                       placeholder="••••••••"
+                       class="w-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder-slate-400 focus:border-navy-800 focus:outline-none">
             </div>
-        #}
 
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign in
-        </button>
-    </form>
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+            <button class="cursor-pointer w-full bg-navy-800 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-navy-900 transition" type="submit">
+                Se connecter
+            </button>
+        </form>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
+            <span>Nouveau sur SlamSync ?</span>
+            <a href="{{ path('app_register') }}" class="font-bold text-court-500 hover:text-court-600">
+                Créer un compte →
+            </a>
+        </div>
+    </div>
 {% endblock %}

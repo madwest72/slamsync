@@ -1,0 +1,169 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pronostics NBA — SlamSync{% endblock %}
+
+{% block body %}
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">À toi de jouer</p>
+            <h1 class="mt-0.5 font-display text-3xl font-extrabold uppercase tracking-tight text-navy-800 sm:text-4xl">
+                Pronostics NBA
+            </h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Désigne le vainqueur avant le coup d'envoi pour marquer <strong class="text-navy-800">+10 points</strong> au classement général.
+            </p>
+        </div>
+
+        {% if app.user %}
+            <a href="{{ path('app_prediction_my') }}"
+               class="border border-navy-800 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-navy-800 hover:bg-navy-800 hover:text-white transition">
+                Historique de mes pronos →
+            </a>
+        {% endif %}
+    </div>
+
+    {# Matchs à venir #}
+    <section class="mb-10">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-navy-800">
+                Affiches ouvertes aux pronostics
+            </h2>
+            <span class="border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-navy-800">
+                {{ upcomingGames|length }} match(s)
+            </span>
+        </div>
+
+        {% if upcomingGames is empty %}
+            <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white p-8 text-center text-sm text-slate-600">
+                Aucun match programmé à venir pour le moment. Exécute <code class="bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-navy-800">sf app:sync-nba</code> pour synchroniser le calendrier NBA.
+            </div>
+        {% else %}
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {% for game in upcomingGames %}
+                    {% set myPrediction = userPredictions[game.id] ?? null %}
+                    {% set pickedTeamId = myPrediction ? myPrediction.predictedWinner.id : null %}
+
+                    <article class="flex flex-col border border-slate-200 border-t-2 bg-white {{ myPrediction ? 'border-t-court-500' : 'border-t-navy-800' }}">
+                        {# Bandeau haut de la carte match #}
+                        <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider">
+                            <span class="text-navy-800">NBA &bull; Saison régulière</span>
+                            <span class="tabular-nums text-slate-600">{{ game.scheduledAt|date('d/m • H:i') }}</span>
+                        </div>
+
+                        <div class="flex flex-1 flex-col p-5">
+                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
+                                <div>
+                                    <div class="mx-auto flex h-12 w-12 items-center justify-center border font-display text-lg font-extrabold {{ pickedTeamId == game.homeTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800' }}">
+                                        {{ game.homeTeam.abbreviation }}
+                                    </div>
+                                    <div class="mt-2 font-display text-lg font-extrabold uppercase leading-tight text-navy-900">
+                                        {{ game.homeTeam.name }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">Dom. {{ game.homeTeam.wins }}-{{ game.homeTeam.losses }}</div>
+                                </div>
+
+                                <div class="font-display text-sm font-extrabold uppercase tracking-widest text-slate-300">VS</div>
+
+                                <div>
+                                    <div class="mx-auto flex h-12 w-12 items-center justify-center border font-display text-lg font-extrabold {{ pickedTeamId == game.awayTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800' }}">
+                                        {{ game.awayTeam.abbreviation }}
+                                    </div>
+                                    <div class="mt-2 font-display text-lg font-extrabold uppercase leading-tight text-navy-900">
+                                        {{ game.awayTeam.name }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">Ext. {{ game.awayTeam.wins }}-{{ game.awayTeam.losses }}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 border-t border-slate-100 pt-4">
+                                {% if app.user %}
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <form method="post" action="{{ path('app_prediction_submit', { id: game.id }) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('predict_game_' ~ game.id) }}">
+                                            <input type="hidden" name="predicted_winner_id" value="{{ game.homeTeam.id }}">
+                                            <button type="submit"
+                                                    class="cursor-pointer w-full border px-3 py-2 text-xs font-bold uppercase tracking-wider transition {{ pickedTeamId == game.homeTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800 hover:border-navy-800 hover:bg-navy-800 hover:text-white' }}">
+                                                {{ pickedTeamId == game.homeTeam.id ? 'Choisi : ' : '' }}{{ game.homeTeam.abbreviation }}
+                                            </button>
+                                        </form>
+
+                                        <form method="post" action="{{ path('app_prediction_submit', { id: game.id }) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('predict_game_' ~ game.id) }}">
+                                            <input type="hidden" name="predicted_winner_id" value="{{ game.awayTeam.id }}">
+                                            <button type="submit"
+                                                    class="cursor-pointer w-full border px-3 py-2 text-xs font-bold uppercase tracking-wider transition {{ pickedTeamId == game.awayTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800 hover:border-navy-800 hover:bg-navy-800 hover:text-white' }}">
+                                                {{ pickedTeamId == game.awayTeam.id ? 'Choisi : ' : '' }}{{ game.awayTeam.abbreviation }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% else %}
+                                    <a href="{{ path('app_login') }}"
+                                       class="block w-full bg-navy-800 py-2 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-court-500 transition">
+                                        Se connecter pour pronostiquer
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    {# Résultats récents #}
+    <section class="border border-slate-200 border-t-2 border-t-navy-800 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+            <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-navy-800">
+                Résultats récents &amp; Matchs verrouillés
+            </h2>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Score final</span>
+        </div>
+
+        {% if recentGames is empty %}
+            <p class="p-6 text-sm text-slate-500">Aucun résultat récent disponible.</p>
+        {% else %}
+            <div class="divide-y divide-slate-100">
+                {% for game in recentGames %}
+                    {% set myPrediction = userPredictions[game.id] ?? null %}
+                    {% set homeWon = game.homeScore is not null and game.awayScore is not null and game.homeScore > game.awayScore %}
+                    {% set awayWon = game.homeScore is not null and game.awayScore is not null and game.awayScore > game.homeScore %}
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 hover:bg-slate-50/70 transition">
+                        <div class="w-32 text-xs font-semibold tabular-nums text-slate-400">
+                            {{ game.scheduledAt|date('d/m/Y H:i') }}
+                        </div>
+
+                        <div class="flex flex-1 items-center justify-center gap-4 text-sm tabular-nums">
+                            <span class="w-40 text-right {{ homeWon ? 'font-extrabold text-navy-900' : 'font-medium text-slate-500' }}">
+                                {{ game.homeTeam.city }} {{ game.homeTeam.name }}
+                            </span>
+                            <span class="min-w-20 border border-slate-200 bg-slate-50 px-3 py-1 text-center font-display text-lg font-extrabold text-navy-900">
+                                {{ game.homeScore ?? '-' }} – {{ game.awayScore ?? '-' }}
+                            </span>
+                            <span class="w-40 text-left {{ awayWon ? 'font-extrabold text-navy-900' : 'font-medium text-slate-500' }}">
+                                {{ game.awayTeam.city }} {{ game.awayTeam.name }}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 w-44">
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ game.status == 'finished' ? 'bg-slate-100 text-slate-600' : 'bg-live-600 text-white' }}">
+                                {{ game.status == 'finished' ? 'Terminé' : 'En direct' }}
+                            </span>
+                            {% if myPrediction %}
+                                {% if myPrediction.pointsEarned is not null %}
+                                    <span class="px-2 py-0.5 text-[11px] font-bold uppercase {{ myPrediction.pointsEarned > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600' }}">
+                                        {{ myPrediction.pointsEarned > 0 ? '+' ~ myPrediction.pointsEarned ~ ' pts' : '0 pt' }}
+                                    </span>
+                                {% else %}
+                                    <span class="bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                                        En calcul
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

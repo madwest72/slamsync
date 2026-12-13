@@ -24,6 +24,10 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
+            # Protection anti brute-force : 5 tentatives max toutes les 15 minutes par couple IP + e-mail
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             logout:
                 path: app_logout
                 # where to redirect after logout

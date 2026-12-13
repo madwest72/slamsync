@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes pronostics — SlamSync{% endblock %}
+
+{% block body %}
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">Espace membre</p>
+            <h1 class="mt-0.5 font-display text-3xl font-extrabold uppercase tracking-tight text-navy-800 sm:text-4xl">
+                Mes pronostics
+            </h1>
+        </div>
+        <a href="{{ path('app_game_index') }}"
+           class="bg-court-500 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-court-600 transition">
+            + Pronostiquer un match
+        </a>
+    </div>
+
+    {% if predictions is empty %}
+        <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white p-10 text-center">
+            <p class="text-sm text-slate-600">Tu n'as encore enregistré aucun pronostic sur la saison en cours.</p>
+            <a href="{{ path('app_game_index') }}"
+               class="mt-4 inline-block bg-navy-800 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-court-500 transition">
+                Voir les matchs ouverts
+            </a>
+        </div>
+    {% else %}
+        <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white">
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left tabular-nums">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="px-5 py-3.5">Date</th>
+                            <th class="px-5 py-3.5">Affiche</th>
+                            <th class="px-5 py-3.5">Vainqueur prédit</th>
+                            <th class="px-5 py-3.5">Score final</th>
+                            <th class="px-5 py-3.5">Statut</th>
+                            <th class="px-5 py-3.5 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        {% for prediction in predictions %}
+                            {% set game = prediction.game %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-slate-500">
+                                    {{ game.scheduledAt|date('d/m/Y H:i') }}
+                                </td>
+                                <td class="px-5 py-3.5 font-display text-base font-bold uppercase text-navy-900">
+                                    {{ game.homeTeam.abbreviation }} <span class="text-slate-400">vs</span> {{ game.awayTeam.abbreviation }}
+                                </td>
+                                <td class="px-5 py-3.5 font-semibold text-navy-800">
+                                    <span class="mr-1.5 inline-block bg-navy-800 px-1.5 py-0.5 font-display text-xs font-bold text-white">
+                                        {{ prediction.predictedWinner.abbreviation }}
+                                    </span>
+                                    {{ prediction.predictedWinner.name }}
+                                </td>
+                                <td class="px-5 py-3.5 font-bold text-slate-700">
+                                    {% if game.homeScore is not null and game.awayScore is not null %}
+                                        {{ game.homeScore }} – {{ game.awayScore }}
+                                    {% else %}
+                                        <span class="text-slate-400">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-3.5">
+                                    {% if prediction.pointsEarned is null %}
+                                        <span class="bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                            En attente
+                                        </span>
+                                    {% elseif prediction.pointsEarned > 0 %}
+                                        <span class="bg-emerald-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                                            Gagné +{{ prediction.pointsEarned }} pts
+                                        </span>
+                                    {% else %}
+                                        <span class="bg-red-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-red-700">
+                                            Perdu (0 pt)
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-3.5 text-right">
+                                    {% if is_granted('PREDICTION_DELETE', prediction) %}
+                                        <form method="post" action="{{ path('app_prediction_delete', { id: prediction.id }) }}" class="inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_prediction_' ~ prediction.id) }}">
+                                            <button type="submit"
+                                                    class="cursor-pointer border border-red-200 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-red-700 hover:bg-red-600 hover:text-white transition">
+                                                Annuler
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Verrouillé</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

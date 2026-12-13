@@ -1,32 +1,332 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{% block title %}SlamSync — Pronostics &amp; Statistiques NBA{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    {# Bloc principal 2 colonnes (Hero éditorial 8 cols + Espace Membre & Encart Marine 4 cols) #}
+    <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {# Colonne gauche : Hero photo pleine hauteur #}
+        <div class="relative flex min-h-[360px] flex-col justify-end overflow-hidden bg-navy-950 lg:col-span-8 lg:min-h-[430px]">
+            <img src="{{ asset('images/hero-nba.jpg') }}"
+                 alt="Célébration Champions NBA — SlamSync"
+                 class="absolute inset-0 h-full w-full scale-[1.06] object-cover object-[center_35%]">
+            <div class="absolute inset-0 bg-gradient-to-r from-navy-950/90 via-navy-950/55 to-navy-950/15"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+            <div class="relative z-10 max-w-xl p-7 sm:p-10">
+                <span class="inline-block bg-court-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">
+                    Saison NBA &bull; Pronostics
+                </span>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/var/www/html/src/Controller/HomeController.php</code></li>
-        <li>Your template at <code>/var/www/html/templates/home/index.html.twig</code></li>
-    </ul>
-</div>
-<div class="test">
-    {% if app.user %}
-        <center>
-            {{ app.user.username }}
-            {{ app.user.points }}
-            <a href="{{ path('app_logout') }}">logout</a>
-        </center>
-    {%  else %}
-        <a href="{{ path('app_login') }}">login</a>
-        <a href="{{ path('app_register') }}">register</a>
-    {% endif %}
-</div>
+                <h1 class="mt-4 font-display text-4xl font-extrabold uppercase leading-[0.98] tracking-tight text-white sm:text-5xl">
+                    Qui sera le meilleur pronostiqueur NBA&nbsp;?
+                </h1>
+
+                <p class="mt-3.5 text-sm leading-relaxed text-slate-200 sm:text-base">
+                    Pronostique les plus grandes affiches NBA, suis les statistiques de ta franchise favorite et grimpe au classement général.
+                </p>
+
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                    {% if app.user %}
+                        <a href="{{ path('app_game_index') }}"
+                           class="inline-flex items-center gap-2 bg-court-500 px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-court-600 transition">
+                            Pronostiquer les matchs
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        <a href="{{ path('app_my_team') }}"
+                           class="inline-flex items-center border border-white/40 bg-black/30 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-xs hover:bg-white hover:text-navy-900 transition">
+                            {% if app.user.favoriteTeam %}
+                                Voir les {{ app.user.favoriteTeam.name }}
+                            {% else %}
+                                Choisir mon équipe
+                            {% endif %}
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_register') }}"
+                           class="inline-flex items-center gap-2 bg-court-500 px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-court-600 transition">
+                            Je participe gratuitement
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        <a href="{{ path('app_game_index') }}"
+                           class="inline-flex items-center border border-white/40 bg-black/30 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-xs hover:bg-white hover:text-navy-900 transition">
+                            Voir les matchs
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Colonne droite : Espace Membre + Bloc Marine #}
+        <aside class="flex flex-col gap-5 lg:col-span-4">
+            {# Bloc 1 : Espace Membre (formulaire de connexion réel ou profil connecté) #}
+            <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white p-6">
+                {% if app.user %}
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">Espace membre</p>
+                            <h2 class="mt-0.5 font-display text-2xl font-extrabold uppercase text-navy-800">
+                                {{ app.user.username }}
+                            </h2>
+                        </div>
+                        <div class="bg-navy-800 px-3 py-1.5 text-right text-white tabular-nums">
+                            <div class="font-display text-xl font-extrabold leading-none">{{ app.user.points }}</div>
+                            <div class="text-[9px] font-bold uppercase tracking-widest text-slate-300">Points</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 border-y border-slate-100 py-3 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold uppercase tracking-wider text-slate-400">Franchise favorite</span>
+                            {% if app.user.favoriteTeam %}
+                                <a href="{{ path('app_team_show', { id: app.user.favoriteTeam.id }) }}"
+                                   class="font-bold text-navy-800 hover:text-court-500">
+                                    {{ app.user.favoriteTeam.city }} {{ app.user.favoriteTeam.name }} →
+                                </a>
+                            {% else %}
+                                <a href="{{ path('app_team_index') }}" class="font-bold text-court-500 hover:text-court-600">
+                                    Choisir →
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="mt-2 flex items-center justify-between">
+                            <span class="font-semibold uppercase tracking-wider text-slate-400">Mes pronostics</span>
+                            <span class="font-bold tabular-nums text-navy-800">{{ userPredictions|length }} enregistré(s)</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 gap-2">
+                        <a href="{{ path('app_prediction_my') }}"
+                           class="block w-full bg-navy-800 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-navy-900 transition">
+                            Accéder à mes pronostics
+                        </a>
+                        <div class="flex items-center justify-between pt-1 text-xs">
+                            <a href="{{ path('app_team_index') }}" class="text-slate-500 hover:text-navy-800">Changer d'équipe</a>
+                            <a href="{{ path('app_logout') }}" class="font-bold text-court-500 hover:text-court-600">Se déconnecter</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-navy-800">
+                        Espace membre
+                    </h2>
+                    <p class="mt-0.5 mb-4 text-xs text-slate-500">
+                        Connecte-toi pour retrouver tes pronostics et ton classement.
+                    </p>
+
+                    <form method="post" action="{{ path('app_login') }}" class="space-y-3">
+                        <div>
+                            <label for="home_email" class="sr-only">Adresse e-mail</label>
+                            <input type="email" name="_username" id="home_email" value="{{ last_username }}" required autocomplete="email"
+                                   placeholder="Adresse e-mail"
+                                   class="w-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder-slate-400 focus:border-navy-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="home_password" class="sr-only">Mot de passe</label>
+                            <input type="password" name="_password" id="home_password" required autocomplete="current-password"
+                                   placeholder="Mot de passe"
+                                   class="w-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder-slate-400 focus:border-navy-800 focus:outline-none">
+                        </div>
+                        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                        <button type="submit"
+                                class="cursor-pointer w-full bg-navy-800 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-navy-900 transition">
+                            Se connecter
+                        </button>
+                    </form>
+
+                    <div class="mt-3.5 flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Pas encore membre ?</span>
+                        <a href="{{ path('app_register') }}" class="font-bold text-court-500 hover:text-court-600">
+                            Créer un compte
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Bloc 2 : Encart bleu marine éditorial #}
+            <div class="flex flex-1 flex-col justify-between bg-navy-800 p-6 text-white">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">
+                        Classement général
+                    </p>
+                    <h2 class="mt-1 font-display text-2xl font-extrabold uppercase leading-tight">
+                        Défie la communauté NBA
+                    </h2>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">
+                        Chaque bon pronostic rapporte <strong class="text-white">+10 points</strong>. Compare ton score avec les fans de toute la ligue.
+                    </p>
+                </div>
+
+                <div class="mt-5">
+                    <a href="{{ path('app_leaderboard') }}"
+                       class="inline-block border border-white/50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-white hover:text-navy-800 transition">
+                        Voir le classement
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    {# Section basse : PRONOSTICS DU JOUR #}
+    <section class="mt-10">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">À toi de jouer</p>
+                <h2 class="mt-0.5 font-display text-3xl font-extrabold uppercase tracking-tight text-navy-800">
+                    Pronostics du jour
+                </h2>
+            </div>
+
+            <div class="inline-flex border border-slate-200 bg-white text-xs font-bold">
+                <a href="{{ path('app_game_index') }}" class="bg-navy-800 px-4 py-2 text-white">
+                    À venir
+                </a>
+                <a href="{{ path('app_game_index') }}" class="border-l border-slate-200 px-4 py-2 text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                    Résultats
+                </a>
+                <a href="{{ path('app_team_index') }}" class="border-l border-slate-200 px-4 py-2 text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                    Franchises
+                </a>
+            </div>
+        </div>
+
+        {% if upcomingGames is empty %}
+            <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white p-8 text-center text-sm text-slate-600">
+                Aucun match programmé pour aujourd'hui. Synchronise le calendrier avec <code class="bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-navy-800">sf app:sync-nba</code>.
+            </div>
+        {% else %}
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {% for game in upcomingGames|slice(0, 3) %}
+                    {% set myPrediction = userPredictions[game.id] ?? null %}
+                    {% set pickedTeamId = myPrediction ? myPrediction.predictedWinner.id : null %}
+
+                    <article class="flex flex-col border border-slate-200 border-t-2 bg-white {{ myPrediction ? 'border-t-court-500' : 'border-t-navy-800' }}">
+                        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider">
+                            <span class="text-navy-800">NBA</span>
+                            <span class="tabular-nums text-slate-500">{{ game.scheduledAt|date('d/m • H:i') }}</span>
+                        </div>
+
+                        <div class="flex flex-1 flex-col p-5">
+                            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+                                <div>
+                                    <div class="mx-auto flex h-11 w-11 items-center justify-center border font-display text-base font-extrabold {{ pickedTeamId == game.homeTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800' }}">
+                                        {{ game.homeTeam.abbreviation }}
+                                    </div>
+                                    <div class="mt-2 font-display text-lg font-extrabold uppercase leading-tight text-navy-900">
+                                        {{ game.homeTeam.name }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">{{ game.homeTeam.wins }}V-{{ game.homeTeam.losses }}D</div>
+                                </div>
+
+                                <span class="font-display text-xs font-extrabold uppercase tracking-widest text-slate-300">VS</span>
+
+                                <div>
+                                    <div class="mx-auto flex h-11 w-11 items-center justify-center border font-display text-base font-extrabold {{ pickedTeamId == game.awayTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800' }}">
+                                        {{ game.awayTeam.abbreviation }}
+                                    </div>
+                                    <div class="mt-2 font-display text-lg font-extrabold uppercase leading-tight text-navy-900">
+                                        {{ game.awayTeam.name }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">{{ game.awayTeam.wins }}V-{{ game.awayTeam.losses }}D</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 border-t border-slate-100 pt-4">
+                                {% if app.user %}
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <form method="post" action="{{ path('app_prediction_submit', { id: game.id }) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('predict_game_' ~ game.id) }}">
+                                            <input type="hidden" name="predicted_winner_id" value="{{ game.homeTeam.id }}">
+                                            <button type="submit"
+                                                    class="cursor-pointer w-full border py-2 text-xs font-bold uppercase tracking-wider transition {{ pickedTeamId == game.homeTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800 hover:border-navy-800 hover:bg-navy-800 hover:text-white' }}">
+                                                {{ game.homeTeam.abbreviation }}
+                                            </button>
+                                        </form>
+                                        <form method="post" action="{{ path('app_prediction_submit', { id: game.id }) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('predict_game_' ~ game.id) }}">
+                                            <input type="hidden" name="predicted_winner_id" value="{{ game.awayTeam.id }}">
+                                            <button type="submit"
+                                                    class="cursor-pointer w-full border py-2 text-xs font-bold uppercase tracking-wider transition {{ pickedTeamId == game.awayTeam.id ? 'border-court-500 bg-court-500 text-white' : 'border-slate-200 bg-slate-50 text-navy-800 hover:border-navy-800 hover:bg-navy-800 hover:text-white' }}">
+                                                {{ game.awayTeam.abbreviation }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% else %}
+                                    <a href="{{ path('app_login') }}"
+                                       class="block w-full bg-navy-800 py-2 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-court-500 transition">
+                                        Pronostiquer
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    {# Bandeau éditorial bas : Top 5 Franchises & Top 5 Classement #}
+    <section class="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {# Top Franchises #}
+        <div class="border border-slate-200 border-t-2 border-t-navy-800 bg-white">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                <h3 class="font-display text-lg font-extrabold uppercase tracking-wide text-navy-800">
+                    Top Franchises NBA
+                </h3>
+                <a href="{{ path('app_team_index') }}" class="text-xs font-bold uppercase tracking-wider text-court-500 hover:text-court-600">
+                    Tout voir →
+                </a>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for team in topTeams %}
+                    <a href="{{ path('app_team_show', { id: team.id }) }}"
+                       class="flex items-center justify-between px-5 py-3 text-sm hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-5 font-display text-sm font-extrabold text-slate-400">{{ loop.index }}</span>
+                            <span class="border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-display text-xs font-extrabold text-navy-800">
+                                {{ team.abbreviation }}
+                            </span>
+                            <span class="font-semibold text-navy-900">{{ team.city }} {{ team.name }}</span>
+                        </div>
+                        <span class="font-display text-base font-extrabold tabular-nums text-navy-800">
+                            {{ team.wins }}-{{ team.losses }}
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Top Pronostiqueurs #}
+        <div class="border border-slate-200 border-t-2 border-t-court-500 bg-white">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                <h3 class="font-display text-lg font-extrabold uppercase tracking-wide text-navy-800">
+                    Top Pronostiqueurs
+                </h3>
+                <a href="{{ path('app_leaderboard') }}" class="text-xs font-bold uppercase tracking-wider text-court-500 hover:text-court-600">
+                    Classement complet →
+                </a>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for leader in topPlayers %}
+                    <div class="flex items-center justify-between px-5 py-3 text-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="inline-flex h-6 w-6 items-center justify-center font-display text-xs font-extrabold {{ loop.index == 1 ? 'bg-court-500 text-white' : 'bg-slate-100 text-navy-800' }}">
+                                {{ loop.index }}
+                            </span>
+                            <span class="font-semibold text-navy-900">{{ leader.username }}</span>
+                            {% if leader.favoriteTeam %}
+                                <span class="text-[11px] font-bold uppercase text-slate-400">
+                                    {{ leader.favoriteTeam.abbreviation }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <span class="font-display text-base font-extrabold tabular-nums text-court-600">
+                            {{ leader.points }} pts
+                        </span>
+                    </div>
+                {% else %}
+                    <p class="p-5 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
 {% endblock %}

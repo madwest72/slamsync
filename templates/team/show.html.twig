@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ team.city }} {{ team.name }} — SlamSync{% endblock %}
+
+{% block body %}
+    <div class="mb-5">
+        <a href="{{ path('app_team_index') }}"
+           class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-navy-800 transition">
+            ← Toutes les franchises NBA
+        </a>
+    </div>
+
+    {% set totalGames = team.wins + team.losses %}
+    {% set winPct = totalGames > 0 ? (team.wins / totalGames * 100) : 0 %}
+    {% set isFavorite = app.user and app.user.favoriteTeam and app.user.favoriteTeam.id == team.id %}
+
+    {# Bandeau d'en-tête éditorial marine #}
+    <section class="mb-6 border border-navy-900 bg-navy-800 text-white">
+        <div class="flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
+            <div class="flex items-center gap-5">
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center border border-white/20 bg-navy-900 font-display text-2xl font-extrabold tracking-wider text-white sm:h-20 sm:w-20 sm:text-3xl">
+                    {{ team.abbreviation }}
+                </div>
+                <div>
+                    <div class="mb-1.5 flex flex-wrap items-center gap-2">
+                        <span class="bg-white/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-200">
+                            Conférence {{ team.conference }}
+                        </span>
+                        {% if isFavorite %}
+                            <span class="bg-court-500 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                                Mon équipe favorite
+                            </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ team.city }}</p>
+                    <h1 class="font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-5xl">
+                        {{ team.name }}
+                    </h1>
+                </div>
+            </div>
+
+            <div>
+                {% if app.user %}
+                    {% if not isFavorite %}
+                        <form method="post" action="{{ path('app_team_favorite', { id: team.id }) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('favorite_team_' ~ team.id) }}">
+                            <button type="submit"
+                                    class="cursor-pointer bg-court-500 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-court-600 transition">
+                                Définir comme équipe favorite
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ path('app_login') }}"
+                       class="inline-block border border-white/40 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-white hover:text-navy-800 transition">
+                        Se connecter pour suivre
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Bandeau chiffres clés façon box-score #}
+        <div class="grid grid-cols-2 divide-x divide-y divide-white/10 border-t border-white/10 bg-navy-900/70 sm:grid-cols-4 sm:divide-y-0">
+            <div class="px-6 py-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Victoires</div>
+                <div class="mt-1 font-display text-3xl font-extrabold tabular-nums text-white">{{ team.wins }}</div>
+            </div>
+            <div class="px-6 py-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Défaites</div>
+                <div class="mt-1 font-display text-3xl font-extrabold tabular-nums text-slate-300">{{ team.losses }}</div>
+            </div>
+            <div class="px-6 py-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">% Victoires</div>
+                <div class="mt-1 font-display text-3xl font-extrabold tabular-nums text-court-500">{{ winPct|number_format(1) }}%</div>
+            </div>
+            <div class="px-6 py-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Effectif actif</div>
+                <div class="mt-1 font-display text-3xl font-extrabold tabular-nums text-white">{{ players|length }}</div>
+            </div>
+        </div>
+    </section>
+
+    {# Tableau box-score effectif #}
+    <section class="border border-slate-200 border-t-2 border-t-navy-800 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-6 py-4">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">Feuille de statistiques</p>
+                <h2 class="font-display text-2xl font-extrabold uppercase tracking-tight text-navy-800">
+                    Effectif &amp; Moyennes par match
+                </h2>
+            </div>
+            <span class="text-xs font-medium text-slate-500">Trié par PPG (Points / Match)</span>
+        </div>
+
+        {% if players is empty %}
+            <p class="p-6 text-sm text-slate-500">Aucun joueur n'est encore enregistré pour cette franchise.</p>
+        {% else %}
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left tabular-nums">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="px-6 py-3 w-20">N°</th>
+                            <th class="px-6 py-3">Joueur</th>
+                            <th class="px-6 py-3">Poste</th>
+                            <th class="px-6 py-3 text-right">PPG</th>
+                            <th class="px-6 py-3 text-right">RPG</th>
+                            <th class="px-6 py-3 text-right">APG</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        {% for player in players %}
+                            <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-orange-50/40 transition">
+                                <td class="px-6 py-3.5 font-display text-base font-bold text-slate-400">
+                                    {{ player.jerseyNumber is not null ? '#' ~ player.jerseyNumber : '—' }}
+                                </td>
+                                <td class="px-6 py-3.5 font-semibold text-navy-900">
+                                    {{ player.firstName }} {{ player.lastName }}
+                                </td>
+                                <td class="px-6 py-3.5">
+                                    <span class="border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold uppercase text-slate-600">
+                                        {{ player.position ?? '—' }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-3.5 text-right font-display text-lg font-extrabold text-court-600">
+                                    {{ player.pointsPerGame|number_format(1) }}
+                                </td>
+                                <td class="px-6 py-3.5 text-right font-semibold text-slate-700">
+                                    {{ player.reboundsPerGame|number_format(1) }}
+                                </td>
+                                <td class="px-6 py-3.5 text-right font-semibold text-slate-700">
+                                    {{ player.assistsPerGame|number_format(1) }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

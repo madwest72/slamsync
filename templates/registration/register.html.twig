@@ -1,20 +1,59 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Créer un compte — SlamSync{% endblock %}
 
 {% block body %}
-    <h1>Register</h1>
+    <div class="mx-auto my-8 max-w-md border border-slate-200 border-t-2 border-t-court-500 bg-white p-7 sm:p-8">
+        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-court-500">Inscription gratuite</p>
+        <h1 class="mt-0.5 font-display text-3xl font-extrabold uppercase tracking-tight text-navy-800">
+            Rejoindre SlamSync
+        </h1>
+        <p class="mt-1 mb-6 text-sm text-slate-500">
+            Choisis ta franchise NBA et entre dans le classement des pronostiqueurs.
+        </p>
 
-    {{ form_errors(registrationForm) }}
+        {% if form_errors(registrationForm) %}
+            <div class="mb-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {{ form_errors(registrationForm) }}
+            </div>
+        {% endif %}
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.username) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+        {{ form_start(registrationForm, { attr: { class: 'space-y-4' } }) }}
+            <div>
+                {{ form_label(registrationForm.username, 'Pseudo', { label_attr: { class: 'mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600' } }) }}
+                {{ form_widget(registrationForm.username, { attr: { class: 'w-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-navy-800 focus:outline-none', placeholder: 'Ton pseudo de joueur' } }) }}
+                <div class="mt-1 text-xs font-medium text-red-600">{{ form_errors(registrationForm.username) }}</div>
+            </div>
 
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
+            <div>
+                {{ form_label(registrationForm.email, 'Adresse e-mail', { label_attr: { class: 'mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600' } }) }}
+                {{ form_widget(registrationForm.email, { attr: { class: 'w-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-navy-800 focus:outline-none', placeholder: 'nom@exemple.fr' } }) }}
+                <div class="mt-1 text-xs font-medium text-red-600">{{ form_errors(registrationForm.email) }}</div>
+            </div>
+
+            <div>
+                {{ form_label(registrationForm.plainPassword, 'Mot de passe', { label_attr: { class: 'mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600' } }) }}
+                {{ form_widget(registrationForm.plainPassword, { attr: { class: 'w-full border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 focus:border-navy-800 focus:outline-none', placeholder: '6 caractères minimum' } }) }}
+                <div class="mt-1 text-xs font-medium text-red-600">{{ form_errors(registrationForm.plainPassword) }}</div>
+            </div>
+
+            <div class="flex items-start gap-2.5 pt-1 text-xs text-slate-600">
+                {{ form_widget(registrationForm.agreeTerms, { attr: { class: 'mt-0.5 h-4 w-4 border-slate-300 text-navy-800 focus:ring-navy-800' } }) }}
+                {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions d\'utilisation de SlamSync') }}
+            </div>
+            <div class="text-xs font-medium text-red-600">{{ form_errors(registrationForm.agreeTerms) }}</div>
+
+            <button type="submit"
+                    class="cursor-pointer w-full bg-court-500 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-court-600 transition">
+                Créer mon compte gratuitement
+            </button>
+        {{ form_end(registrationForm) }}
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
+            <span>Déjà inscrit ?</span>
+            <a href="{{ path('app_login') }}" class="font-bold text-navy-800 hover:text-court-500">
+                Se connecter →
+            </a>
+        </div>
+    </div>
 {% endblock %}

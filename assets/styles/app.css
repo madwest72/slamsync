@@ -1,3 +1,17 @@
-body {
-    background-color: skyblue;
+@import "tailwindcss";
+@source "../../templates";
+
+@theme {
+    --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    --color-navy-950: #0B1629;
+    --color-navy-900: #10203B;
+    --color-navy-800: #162C4E;
+    --color-navy-700: #1F3B66;
+
+    --color-court-500: #F26419;
+    --color-court-600: #D9530F;
+
+    --color-live-600: #C81E2B;
 }

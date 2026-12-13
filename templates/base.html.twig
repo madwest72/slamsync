@@ -1,9 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}SlamSync — Pronostics &amp; Stats NBA{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%23F26419%22/><path d=%22M16 1v30M1 16h30M5 6c5 4 5 16 0 20M27 6c-5 4-5 16 0 20%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.8%22/></svg>">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
         {% block stylesheets %}
         {% endblock %}
 
@@ -18,7 +24,143 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="min-h-screen flex flex-col bg-[#F3F5F8] font-sans text-slate-900 antialiased selection:bg-court-500/20 selection:text-navy-900">
+        {% set currentRoute = app.request.attributes.get('_route') %}
+
+        {# Header blanc éditorial + filet orange 3px #}
+        <header class="sticky top-0 z-30 border-b-[3px] border-court-500 bg-white">
+            <div class="mx-auto flex max-w-6xl items-stretch justify-between px-4 sm:px-6">
+                {# Marque SLAMSYNC avec vrai pictogramme SVG ballon #}
+                <a href="{{ path('app_home') }}" class="flex items-center gap-3 py-3.5 pr-4">
+                    <svg class="h-9 w-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <circle cx="18" cy="18" r="17" fill="#F26419"/>
+                        <path d="M18 1.5V34.5M1.5 18H34.5" stroke="white" stroke-width="1.6"/>
+                        <path d="M6.5 6.5C12.5 11.5 12.5 24.5 6.5 29.5M29.5 6.5C23.5 11.5 23.5 24.5 29.5 29.5" stroke="white" stroke-width="1.6"/>
+                    </svg>
+                    <div class="leading-none">
+                        <div class="font-display text-2xl font-extrabold italic tracking-tight text-navy-800">
+                            SLAMSYNC
+                        </div>
+                        <div class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.22em] text-slate-500">
+                            Pronostics NBA
+                        </div>
+                    </div>
+                </a>
+
+                {# Onglets pleine hauteur séparés par des filets fins #}
+                <nav class="hidden md:flex items-stretch" aria-label="Navigation principale">
+                    <a href="{{ path('app_home') }}"
+                       class="flex items-center border-l border-slate-200 px-5 text-xs font-bold uppercase tracking-wider transition {{ currentRoute == 'app_home' ? 'bg-slate-50 text-court-500' : 'text-navy-800 hover:bg-slate-50 hover:text-court-500' }}">
+                        Accueil
+                    </a>
+                    <a href="{{ path('app_game_index') }}"
+                       class="flex items-center border-l border-slate-200 px-5 text-xs font-bold uppercase tracking-wider transition {{ currentRoute == 'app_game_index' ? 'bg-slate-50 text-court-500' : 'text-navy-800 hover:bg-slate-50 hover:text-court-500' }}">
+                        Pronostics
+                    </a>
+                    <a href="{{ path('app_team_index') }}"
+                       class="flex items-center border-l border-slate-200 px-5 text-xs font-bold uppercase tracking-wider transition {{ currentRoute in ['app_team_index', 'app_team_show'] ? 'bg-slate-50 text-court-500' : 'text-navy-800 hover:bg-slate-50 hover:text-court-500' }}">
+                        Équipes
+                    </a>
+                    <a href="{{ path('app_leaderboard') }}"
+                       class="flex items-center border-l border-slate-200 px-5 text-xs font-bold uppercase tracking-wider transition {{ currentRoute == 'app_leaderboard' ? 'bg-slate-50 text-court-500' : 'text-navy-800 hover:bg-slate-50 hover:text-court-500' }}">
+                        Classement
+                    </a>
+                    {% if app.user %}
+                        <a href="{{ path('app_prediction_my') }}"
+                           class="flex items-center border-l border-slate-200 px-5 text-xs font-bold uppercase tracking-wider transition {{ currentRoute == 'app_prediction_my' ? 'bg-slate-50 text-court-500' : 'text-navy-800 hover:bg-slate-50 hover:text-court-500' }}">
+                            Mes pronos
+                        </a>
+                        <a href="{{ path('app_my_team') }}"
+                           class="flex items-center gap-2 border-l border-slate-200 px-4 text-xs font-bold uppercase tracking-wider text-navy-800 hover:bg-slate-50 transition">
+                            <span>{{ app.user.username }}</span>
+                            <span class="bg-navy-800 px-2 py-0.5 font-display text-xs font-extrabold text-white tabular-nums">
+                                {{ app.user.points }} PTS
+                            </span>
+                        </a>
+                        <a href="{{ path('app_logout') }}"
+                           class="flex items-center border-l border-slate-200 pl-4 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-live-600 transition"
+                           title="Se déconnecter">
+                            Quitter
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}"
+                           class="flex items-center border-l border-slate-200 px-5 text-xs font-bold uppercase tracking-wider {{ currentRoute == 'app_login' ? 'bg-slate-50 text-court-500' : 'text-navy-800 hover:bg-slate-50 hover:text-court-500' }} transition">
+                            Connexion
+                        </a>
+                    {% endif %}
+                </nav>
+
+                {# Navigation compacte mobile #}
+                <div class="flex items-center gap-3 md:hidden">
+                    <a href="{{ path('app_game_index') }}" class="text-xs font-bold uppercase text-navy-800">Pronos</a>
+                    <a href="{{ path('app_team_index') }}" class="text-xs font-bold uppercase text-navy-800">Équipes</a>
+                    <a href="{{ path('app_leaderboard') }}" class="text-xs font-bold uppercase text-navy-800">Top</a>
+                    {% if app.user %}
+                        <a href="{{ path('app_my_team') }}" class="bg-navy-800 px-2 py-1 font-display text-xs font-bold text-white">{{ app.user.points }} PTS</a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="bg-court-500 px-2.5 py-1 text-[11px] font-bold uppercase text-white">Connexion</a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        {# Bandeau Ticker éditorial EN DIRECT #}
+        <div class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-6xl items-center gap-3 overflow-x-auto px-4 py-2 text-xs whitespace-nowrap sm:px-6">
+                <span class="shrink-0 bg-live-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                    En direct
+                </span>
+                <div class="flex items-center gap-2 text-slate-600">
+                    <a href="{{ path('app_game_index') }}" class="hover:text-navy-800 transition">
+                        <strong class="font-bold text-navy-800">NBA</strong> — Pronostics ouverts avant chaque coup d'envoi (+10 pts par bon choix)
+                    </a>
+                    <span class="text-slate-300">&bull;</span>
+                    <a href="{{ path('app_team_index') }}" class="hover:text-navy-800 transition">
+                        <strong class="font-bold text-navy-800">Franchises</strong> — Consulte les effectifs et leaders au scoring
+                    </a>
+                    <span class="text-slate-300">&bull;</span>
+                    <a href="{{ path('app_leaderboard') }}" class="hover:text-navy-800 transition">
+                        <strong class="font-bold text-navy-800">Classement</strong> — Grimpe sur le podium SlamSync
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6">
+            {% set flashes = app.flashes %}
+            {% if flashes is not empty %}
+                <div class="mb-6 flex flex-col gap-2">
+                    {% for label, messages in flashes %}
+                        {% set flashClasses = label == 'success'
+                            ? 'border-emerald-200 border-l-4 border-l-emerald-600 bg-white text-emerald-900'
+                            : (label in ['danger', 'error']
+                                ? 'border-red-200 border-l-4 border-l-live-600 bg-white text-red-900'
+                                : 'border-slate-200 border-l-4 border-l-navy-800 bg-white text-navy-900')
+                        %}
+                        {% for message in messages %}
+                            <div class="border px-4 py-3 text-sm font-medium shadow-2xs {{ flashClasses }}" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="mt-10 border-t border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-slate-500 sm:px-6">
+                <div class="flex items-center gap-2">
+                    <span class="font-display text-base font-extrabold italic text-navy-800">SLAMSYNC</span>
+                    <span>&bull; Pronostics &amp; Statistiques NBA</span>
+                </div>
+                <div class="flex items-center gap-4 font-medium">
+                    <a href="{{ path('app_game_index') }}" class="hover:text-navy-800">Pronostics</a>
+                    <a href="{{ path('app_team_index') }}" class="hover:text-navy-800">Équipes</a>
+                    <a href="{{ path('app_leaderboard') }}" class="hover:text-navy-800">Classement</a>
+                </div>
+            </div>
+        </footer>
     </body>
 </html>
